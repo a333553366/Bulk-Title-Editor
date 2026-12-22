@@ -338,4 +338,201 @@ export default function BulkTitleEditor() {
                   <TextField
                     label="Prefix text"
                     value={rule.prefix}
-                    onChange={(val)
+                    onChange={(val) => setRule((prev) => ({ ...prev, prefix: val }))}
+                    placeholder="e.g. [Summer Sale] "
+                    helpText="Include a trailing space if needed."
+                    autoComplete="off"
+                  />
+                )}
+
+                {rule.mode === "suffix" && (
+                  <TextField
+                    label="Suffix text"
+                    value={rule.suffix}
+                    onChange={(val) => setRule((prev) => ({ ...prev, suffix: val }))}
+                    placeholder="e.g.  - Free Shipping"
+                    helpText="Include a leading space if needed."
+                    autoComplete="off"
+                  />
+                )}
+
+                {rule.mode === "remove" && (
+                  <>
+                    <TextField
+                      label="Text to remove"
+                      value={rule.removeText}
+                      onChange={(val) =>
+                        setRule((prev) => ({ ...prev, removeText: val }))
+                      }
+                      placeholder="e.g. [Sale] or 2025"
+                      helpText="Removes all matching occurrences and cleans up extra spaces."
+                      autoComplete="off"
+                    />
+                    <Checkbox
+                      label="Case-sensitive match"
+                      checked={rule.caseSensitive}
+                      onChange={(val) =>
+                        setRule((prev) => ({ ...prev, caseSensitive: val }))
+                      }
+                    />
+                  </>
+                )}
+
+                {rule.mode === "replace" && (
+                  <>
+                    <TextField
+                      label="Find text"
+                      value={rule.findText}
+                      onChange={(val) =>
+                        setRule((prev) => ({ ...prev, findText: val }))
+                      }
+                      placeholder="e.g. 2025"
+                      autoComplete="off"
+                    />
+                    <TextField
+                      label="Replace with"
+                      value={rule.replaceText}
+                      onChange={(val) =>
+                        setRule((prev) => ({ ...prev, replaceText: val }))
+                      }
+                      placeholder="e.g. 2026"
+                      autoComplete="off"
+                    />
+                    <Checkbox
+                      label="Case-sensitive match"
+                      checked={rule.caseSensitive}
+                      onChange={(val) =>
+                        setRule((prev) => ({ ...prev, caseSensitive: val }))
+                      }
+                    />
+                  </>
+                )}
+
+                {rule.mode === "case" && (
+                  <Select
+                    label="Target case"
+                    options={[
+                      { label: "Title Case (Each Word Capitalized)", value: "title" },
+                      { label: "UPPERCASE", value: "upper" },
+                      { label: "lowercase", value: "lower" },
+                    ]}
+                    value={rule.caseType}
+                    onChange={(val) =>
+                      setRule((prev) => ({ ...prev, caseType: val }))
+                    }
+                  />
+                )}
+
+                <Divider />
+
+                <BlockStack gap="200">
+                  <Text as="p" variant="bodySm" tone="subdued">
+                    Selected: <strong>{selectedIds.length}</strong> / {products.length} products
+                  </Text>
+                  <Text as="p" variant="bodySm" tone="subdued">
+                    Ready to update: <strong>{pendingUpdates.length}</strong> product(s)
+                  </Text>
+                </BlockStack>
+              </BlockStack>
+            </Card>
+          </Layout.Section>
+
+          {/* 右侧：商品选择与实时预览 */}
+          <Layout.Section>
+            <Card>
+              <BlockStack gap="400">
+                <InlineStack align="space-between" blockAlign="center">
+                  <Text as="h2" variant="headingMd">
+                    2. Select Products &amp; Preview
+                  </Text>
+                  <Checkbox
+                    label="Select all"
+                    checked={allSelected}
+                    onChange={toggleSelectAll}
+                  />
+                </InlineStack>
+
+                <InlineStack gap="200" blockAlign="end">
+                  <Box width="100%">
+                    <TextField
+                      label="Search products by title"
+                      labelHidden
+                      value={searchInput}
+                      onChange={setSearchInput}
+                      placeholder="Search product title..."
+                      autoComplete="off"
+                    />
+                  </Box>
+                  <Button onClick={handleSearch}>Search</Button>
+                </InlineStack>
+
+                <Divider />
+
+                {previewRows.length === 0 ? (
+                  <Text as="p" tone="subdued">
+                    No products found.
+                  </Text>
+                ) : (
+                  <BlockStack gap="300">
+                    {previewRows.map((row) => {
+                      const isChecked = selectedIds.includes(row.id);
+                      return (
+                        <Box
+                          key={row.id}
+                          padding="300"
+                          borderWidth="025"
+                          borderColor={isChecked ? "border-emphasis" : "border"}
+                          borderRadius="200"
+                          background={isChecked ? "bg-surface-secondary" : "bg-surface"}
+                        >
+                          <InlineStack gap="300" blockAlign="center" wrap={false}>
+                            <Checkbox
+                              label=""
+                              labelHidden
+                              checked={isChecked}
+                              onChange={(val) => toggleSelectOne(row.id, val)}
+                            />
+                            <Thumbnail
+                              source={
+                                row.image ||
+                                "https://cdn.shopify.com/s/files/1/0533/2089/files/placeholder-images-image_large.png"
+                              }
+                              alt={row.title}
+                              size="small"
+                            />
+                            <BlockStack gap="100">
+                              <InlineStack gap="200" blockAlign="center">
+                                <Text as="span" variant="bodyMd" fontWeight="semibold">
+                                  {row.title}
+                                </Text>
+                                <Badge
+                                  tone={row.status === "ACTIVE" ? "success" : "subdued"}
+                                >
+                                  {row.status}
+                                </Badge>
+                              </InlineStack>
+
+                              {row.changed ? (
+                                <Text as="span" variant="bodySm" tone="success">
+                                  &rarr; {row.newTitle}
+                                </Text>
+                              ) : (
+                                <Text as="span" variant="bodySm" tone="subdued">
+                                  No change with current rule
+                                </Text>
+                              )}
+                            </BlockStack>
+                          </InlineStack>
+                        </Box>
+                      );
+                    })}
+                  </BlockStack>
+                )}
+              </BlockStack>
+            </Card>
+          </Layout.Section>
+        </Layout>
+      </BlockStack>
+    </Page>
+  );
+}
